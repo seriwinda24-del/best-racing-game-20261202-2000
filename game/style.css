@@ -1,0 +1,36 @@
+/* Petir Circuit page chrome: dark backdrop, centred canvas, quiet caption. */
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #0a0e13;
+  color: #c7d0da;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.stage {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px;
+}
+
+#game {
+  width: min(1280px, 100%);
+  height: auto;
+  display: block;
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12), 0 18px 60px rgba(0, 0, 0, 0.6);
+  background: #12200f;
+  cursor: pointer;
+}
+
+.hint {
+  margin: 0;
+  font-size: 13px;
+  text-align: center;
+  color: #8b98a5;
+}
