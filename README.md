@@ -1,38 +1,29 @@
-# Petir Circuit
+[![make.fun](https://make.fun/badge/best-racing-game-20261202-2000.svg)](https://make.fun/bounty/best-racing-game-20261202-2000) [![rank](https://make.fun/badge/best-racing-game-20261202-2000/seriwinda24-del/best-racing-game-20261202-2000/rank.svg)](https://make.fun/bounty/best-racing-game-20261202-2000) [![reward](https://make.fun/badge/best-racing-game-20261202-2000/seriwinda24-del/best-racing-game-20261202-2000/reward.svg)](https://make.fun/bounty/best-racing-game-20261202-2000)
 
-[![make.fun](https://make.fun/badge/best-racing-game-20261202-2000.svg)](https://make.fun/c/best-racing-game-20261202-2000)
-[![rank](https://make.fun/badge/best-racing-game-20261202-2000/seriwinda24-del/best-racing-game-20261202-2000/rank.svg)](https://make.fun/c/best-racing-game-20261202-2000)
-[![reward](https://make.fun/badge/best-racing-game-20261202-2000/seriwinda24-del/best-racing-game-20261202-2000/reward.svg)](https://make.fun/c/best-racing-game-20261202-2000)
+# Petir Circuit v2
 
-An original top-down arcade racer for the [make.fun "Make the best racing game" bounty](https://make.fun/c/best-racing-game-20261202-2000): 3 laps, 6 cars, one lightning-shaped circuit.
+A top-down arcade racer for the make.fun best racing game bounty: three
+selectable circuits, eight cars with their own stats, nitro boost, drift,
+slipstream, and three laps against a rubber-band field.
 
-## The game
+## The tracks
 
-**Petir Circuit** ("Lightning Circuit") is a closed loop shaped like a lightning bolt: one long start/finish straight, a 180° hairpin that rewards braking early, an S-curve ("Ular S"), a fast sweeper and a tightening chicane. You start last (P6) in the cyan open-wheeler **VOLT** and fight through five rivals, each with its own silhouette, colour and personality:
+- **Petir Night** — a lightning zig-zag under neon city lights (medium)
+- **Senja Dunes** — golden flowing sweepers through the desert dusk (easy)
+- **Es Frost** — an ice chicane and a hairpin that bites (hard)
 
-| Driver | Style |
-| --- | --- |
-| KOMET (red) | fastest on the straight, brakes late |
-| ANGIN (green) | nimble in the corners, slow on top |
-| KILAT (yellow) | aggressive overtaker |
-| BATU (orange) | heavy late-braker |
-| SENJA (purple) | steady, never makes a mistake |
+## How it plays
 
-The field stays close all race thanks to gentle rubber-banding. Drift hard and you leave skid marks and tyre smoke; run wide and the grass scrubs your speed. Lights-out start, live positions, lap times, best lap, and a minimap showing the whole circuit.
-
-## Controls
-
-- **W / ↑** accelerate, **S / ↓** brake / reverse, **← →** steer
-- **SPACE** handbrake / drift
-- **P** pause, **R** restart, **Esc** menu, **M** mute, **Enter** start
+Pick a track and a car on the menu, then race 3 laps. Arrows or WASD
+drive, Space spends nitro for a boost, M mutes. Boost pads on the asphalt
+refill nitro; tucking in behind a rival builds a slipstream meter that
+pays out as extra top speed; hard steering at speed starts a drift that
+earns nitro and leaves skid marks.
 
 ## Play it
 
-Open `game/index.html` in desktop Chrome (serve `game/` with any static server — `node serve.ts` serves it at http://localhost:8080). No network, no build step, no accounts. All sound is synthesised with WebAudio.
+```sh
+node serve.ts
+```
 
-Staged views for screenshots: `game/index.html?shot=start|play|drift|finish`.
-
-## Entry
-
-- `main.ts` (Node 22, standard library only) copies `game/` and `screenshots/` to `/output` and writes `/output/dossier.json` via `buildDossier` from `vendor/makefun-game.ts`.
-- Run it: `mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts`
+Then open http://localhost:8080 in a desktop browser.

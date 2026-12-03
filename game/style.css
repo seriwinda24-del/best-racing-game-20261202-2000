@@ -1,11 +1,13 @@
-/* Petir Circuit page chrome: dark backdrop, centred canvas, quiet caption. */
-* { box-sizing: border-box; }
+/* Petir Circuit v2 — page chrome around the game canvas. */
+* {
+  box-sizing: border-box;
+}
 
+html,
 body {
   margin: 0;
-  background: #0a0e13;
-  color: #c7d0da;
-  font-family: Arial, Helvetica, sans-serif;
+  padding: 0;
+  background: #070818;
 }
 
 .stage {
@@ -19,18 +21,18 @@ body {
 }
 
 #game {
-  width: min(1280px, 100%);
-  height: auto;
   display: block;
+  width: min(1280px, 96vw);
+  height: auto;
+  border: 2px solid #2c2f45;
   border-radius: 10px;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12), 0 18px 60px rgba(0, 0, 0, 0.6);
-  background: #12200f;
+  background: #0d1030;
   cursor: pointer;
 }
 
 .hint {
   margin: 0;
-  font-size: 13px;
+  color: #c9cde8;
+  font: 14px/1.5 Arial, Helvetica, sans-serif;
   text-align: center;
-  color: #8b98a5;
 }

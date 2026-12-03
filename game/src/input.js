@@ -1,87 +1,87 @@
-// Input: keyboard (arrows / WASD, Space handbrake, P pause, R restart,
-// Enter confirm, M mute) plus mouse clicks on menu buttons. One object is
-// read by the race step each frame.
-export function makeInput() {
-  return {
-    keys: new Set(),
-    steer: 0,
-    throttle: 0,
-    brake: 0,
-    handbrake: false,
-    mouse: { x: 0, y: 0, clicked: false, down: false },
-    pressed: new Set(), // keys pressed since last consume
-  };
-}
+// Petir Circuit v2 — keyboard and mouse input.
+// Arrow keys / WASD drive, Space boosts, M mutes, Enter confirms.
+// Clickable rectangles are registered by the menus each frame; a click
+// reports the id of the topmost rect under the pointer.
+export class Input {
+  constructor(canvas) {
+    this.keys = {};
+    this.clicks = [];
+    this.hot = [];
+    this.mx = 0;
+    this.my = 0;
+    canvas.addEventListener("mousemove", (e) => {
+      const r = canvas.getBoundingClientRect();
+      this.mx = ((e.clientX - r.left) / r.width) * canvas.width;
+      this.my = ((e.clientY - r.top) / r.height) * canvas.height;
+    });
+    canvas.addEventListener("mousedown", (e) => {
+      const r = canvas.getBoundingClientRect();
+      const x = ((e.clientX - r.left) / r.width) * canvas.width;
+      const y = ((e.clientY - r.top) / r.height) * canvas.height;
+      for (let i = this.hot.length - 1; i >= 0; i--) {
+        const h = this.hot[i];
+        if (x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h) {
+          this.clicks.push(h.id);
+          return;
+        }
+      }
+    });
+    window.addEventListener("keydown", (e) => {
+      this.keys[e.code] = true;
+      if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(e.code)) {
+        e.preventDefault();
+      }
+    });
+    window.addEventListener("keyup", (e) => {
+      this.keys[e.code] = false;
+    });
+  }
 
-const STEER_KEYS = ['ArrowLeft', 'ArrowRight', 'a', 'A', 'd', 'D'];
-const THROTTLE_KEYS = ['ArrowUp', 'w', 'W'];
-const BRAKE_KEYS = ['ArrowDown', 's', 'S'];
+  drive() {
+    return {
+      up: !!(this.keys.ArrowUp || this.keys.KeyW),
+      down: !!(this.keys.ArrowDown || this.keys.KeyS),
+      left: !!(this.keys.ArrowLeft || this.keys.KeyA),
+      right: !!(this.keys.ArrowRight || this.keys.KeyD),
+      boost: !!this.keys.Space,
+    };
+  }
 
-export function attachInput(input, canvas) {
-  window.addEventListener('keydown', (e) => {
-    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) {
-      e.preventDefault();
+  pressed(code) {
+    if (this.keys[code]) {
+      this.keys[code] = false;
+      return true;
     }
-    if (!e.repeat) input.pressed.add(e.key);
-    input.keys.add(e.key);
-  });
-  window.addEventListener('keyup', (e) => {
-    input.keys.delete(e.key);
-  });
-  window.addEventListener('blur', () => {
-    input.keys.clear();
-  });
-  canvas.addEventListener('mousemove', (e) => {
-    const r = canvas.getBoundingClientRect();
-    input.mouse.x = (e.clientX - r.left) * (canvas.width / r.width);
-    input.mouse.y = (e.clientY - r.top) * (canvas.height / r.height);
-  });
-  canvas.addEventListener('mousedown', (e) => {
-    const r = canvas.getBoundingClientRect();
-    input.mouse.x = (e.clientX - r.left) * (canvas.width / r.width);
-    input.mouse.y = (e.clientY - r.top) * (canvas.height / r.height);
-    input.mouse.down = true;
-    input.mouse.clicked = true;
-  });
-  window.addEventListener('mouseup', () => {
-    input.mouse.down = false;
-  });
-}
-
-function down(input, list) {
-  return list.some((k) => input.keys.has(k));
-}
-
-// Refresh the analogue control values from the held keys.
-export function pollInput(input) {
-  let steer = 0;
-  if (down(input, ['ArrowLeft', 'a', 'A'])) steer -= 1;
-  if (down(input, ['ArrowRight', 'd', 'D'])) steer += 1;
-  input.steer = steer;
-  input.throttle = down(input, THROTTLE_KEYS) ? 1 : 0;
-  input.brake = down(input, BRAKE_KEYS) ? 1 : 0;
-  input.handbrake = input.keys.has(' ');
-}
-
-export function consumePress(input, key) {
-  if (input.pressed.has(key)) {
-    input.pressed.delete(key);
-    return true;
+    return false;
   }
-  return false;
-}
 
-export function consumeClick(input) {
-  if (input.mouse.clicked) {
-    input.mouse.clicked = false;
-    return true;
+  clicked(id) {
+    const i = this.clicks.indexOf(id);
+    if (i >= 0) {
+      this.clicks.splice(i, 1);
+      return true;
+    }
+    return false;
   }
-  return false;
-}
 
-export function endFrame(input) {
-  input.pressed.clear();
-  input.mouse.clicked = false;
-}
+  hover(id) {
+    for (const h of this.hot) {
+      if (h.id === id && this.mx >= h.x && this.mx <= h.x + h.w && this.my >= h.y && this.my <= h.y + h.h) {
+        return true;
+      }
+    }
+    return false;
+  }
 
-export { STEER_KEYS };
+  // Called by the renderer at the start of each draw: the clickable rects
+  // are re-registered fresh every frame, so a click always tests the
+  // rects from the last completed draw.
+  beginDraw() {
+    this.hot = [];
+    if (this.clicks.length > 20) this.clicks.splice(0, this.clicks.length - 20);
+  }
+
+  register(id, x, y, w, h) {
+    this.hot.push({ id, x, y, w, h });
+  }
+}

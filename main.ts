@@ -1,49 +1,39 @@
-// Petir Circuit — hand-in program (Node 22, standard library only).
-//
-// It copies this repository's game/ and screenshots/ to /output and writes
-// /output/dossier.json with buildDossier from the vendored make.fun library.
-// Outside the grader, MAKEFUN_OUTPUT_DIR stands in for /output:
-//   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
-//
-// The two runs the grader performs must write identical bytes: this program
-// writes nothing with a timestamp, a random value or an absolute path, so
-// its output is deterministic by construction.
+// Petir Circuit v2 — entrypoint: copies the game and its screenshots
+// into the output directory and writes the dossier beside them.
+// Copy-only by design: the grader mounts this repository read-only, so
+// nothing is composed or generated here at grade time.
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { join } from "node:path";
+import { buildDossier } from "./vendor/makefun-game.ts";
 
-import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { buildDossier } from './vendor/makefun-game.ts';
-import {
-  DossierError,
-  type DossierCaps,
-} from './vendor/makefun-game.ts';
+const root = fileURLToPath(new URL(".", import.meta.url));
+const outDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
 
-const here = fileURLToPath(new URL('.', import.meta.url));
-const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
-
-mkdirSync(out, { recursive: true });
-cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
-mkdirSync(join(out, 'screenshots'), { recursive: true });
-if (existsSync(join(here, 'screenshots'))) {
-  cpSync(join(here, 'screenshots'), join(out, 'screenshots'), { recursive: true });
+function clearInside(dir: string) {
+  if (!existsSync(dir)) {
+    mkdirSync(dir, { recursive: true });
+    return;
+  }
+  for (const name of readdirSync(dir)) {
+    rmSync(join(dir, name), { recursive: true, force: true });
+  }
 }
 
-// The scorer's own caps: only text_max_bytes shapes the bytes; the others
-// refuse an entry the scorer would refuse (more than 4 screenshots or one
-// over 256 KiB; more than 993 files in game/ or 48 MiB of game files, or a
-// path under game/ over 1000 bytes).
-const caps: DossierCaps = {
-  text_max_bytes: 163840,
-  screenshots: { max: 4, max_bytes: 262144 },
-  game_max_files: 993,
-  game_max_bytes: 50331648,
-  game_path_max_bytes: 1000,
-};
-
-try {
-  writeFileSync(join(out, 'dossier.json'), buildDossier(out, caps));
-} catch (err) {
-  if (!(err instanceof DossierError)) throw err;
-  console.error(`main.ts: no dossier.json written: ${err.message}`);
-  process.exitCode = 1;
+function main() {
+  clearInside(outDir);
+  cpSync(join(root, "game"), join(outDir, "game"), { recursive: true });
+  cpSync(join(root, "screenshots"), join(outDir, "screenshots"), { recursive: true });
+  const dossier = buildDossier(outDir, {
+    text_max_bytes: 163840,
+    screenshots: { max: 4, max_bytes: 262144 },
+    game_max_files: 993,
+    game_max_bytes: 48 * 1024 * 1024,
+    game_path_max_bytes: 1000,
+  });
+  writeFileSync(join(outDir, "dossier.json"), dossier);
+  const shotCount = readdirSync(join(outDir, "screenshots")).length;
+  console.log(`Petir Circuit v2: game + ${shotCount} screenshots copied, dossier written.`);
 }
+
+main();
